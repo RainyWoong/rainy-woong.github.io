@@ -108,7 +108,7 @@
     text-shadow:0 2px 24px rgba(120,165,255,.28);
   }
   h1 .sep{color:var(--blue);font-weight:400;margin:0 .26em 0 .2em;opacity:.85}
-  h1 .en{font-weight:700;letter-spacing:-.02em}
+  h1 .en{font-weight:700;letter-spacing:-.02em;white-space:nowrap}
   .tagline{margin:12px 0 0;color:#cfdcf0;font-size:14.5px;font-weight:500}
   .tagline-en{margin:5px 0 0;color:var(--ink-faint);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
 
@@ -176,6 +176,13 @@
     animation:rise 1s cubic-bezier(.2,.7,.2,1) .45s both;
   }
   footer .rainword{color:#8b9cb5}
+
+  @media (max-width:520px){
+    h1{font-size:clamp(30px,9.6vw,38px);line-height:1.18}
+    h1 .sep{display:none}
+    h1 .en{display:block;margin-top:4px;font-size:.66em;letter-spacing:.01em;color:#dfe8f8}
+    .tagline{margin-top:14px}
+  }
 
   @media (min-width:600px){
     .card{padding:17px 18px}
