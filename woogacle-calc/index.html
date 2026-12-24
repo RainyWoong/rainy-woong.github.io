@@ -74,8 +74,8 @@
         <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">우가클 효율 계산기</h1>
         <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">클릭단가와 전환율로 3초 만에 마진 확인</p>
       </div>
-      <span id="statusBadge" class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-emerald-100 text-emerald-700">
-        남는 장사
+      <span id="statusBadge" class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-rose-100 text-rose-700">
+        적자 주의
       </span>
     </header>
 
@@ -146,7 +146,7 @@
               inputmode="numeric"
               min="1000"
               step="500"
-              value="25000"
+              value="20000"
               class="w-36 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 pr-8 text-right text-base font-bold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
             />
             <span class="pointer-events-none absolute right-3 text-sm font-medium text-slate-500">원</span>
@@ -170,7 +170,7 @@
 
         <div id="advancedPanel" class="mt-3 hidden space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
           <p class="text-[11px] leading-relaxed text-slate-500">
-            민간 플랫폼 기본 수수료(부가세 10% 자동 반영) 및 관리비·세금 기준입니다.
+            기본값은 원가 40%·관리비 10% 기준입니다. 인건비·쿠폰·리뷰이벤트는 가게 상황에 맞게 관리비(%)나 원가율(%)에 더해 조정해 주세요.
           </p>
 
           <div class="grid grid-cols-2 gap-3">
@@ -178,7 +178,7 @@
             <div>
               <label for="costRateInput" class="mb-1 block text-xs font-medium text-slate-600">원가율 (%)</label>
               <div class="relative flex items-center">
-                <input id="costRateInput" type="number" inputmode="decimal" step="0.5" value="35"
+                <input id="costRateInput" type="number" inputmode="decimal" step="0.5" value="40"
                   class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
                 <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
               </div>
@@ -218,7 +218,7 @@
             <div>
               <label for="mgmtFeeInput" class="mb-1 block text-xs font-medium text-slate-600">관리비 (%)</label>
               <div class="relative flex items-center">
-                <input id="mgmtFeeInput" type="number" inputmode="decimal" step="0.5" value="4.0"
+                <input id="mgmtFeeInput" type="number" inputmode="decimal" step="0.5" value="10.0"
                   class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
                 <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
               </div>
@@ -256,7 +256,7 @@
 
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">객단가 대비 광고비</p>
-          <p id="adRatioValue" class="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">14.7%</p>
+          <p id="adRatioValue" class="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">18.3%</p>
           <p class="mt-1 text-[11px] text-slate-400">매출 대비 비중 (VAT 포함)</p>
         </div>
       </div>
@@ -266,8 +266,8 @@
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <span class="text-xs font-medium text-slate-500">광고 제외 예상 순수익</span>
           <span class="text-sm font-semibold text-slate-700">
-            <span id="profitBeforeAdValue" class="tabular-nums">7,540원</span>
-            <span id="profitBeforeAdPct" class="ml-1 text-xs font-normal tabular-nums text-slate-500">(30.2%)</span>
+            <span id="profitBeforeAdValue" class="tabular-nums">3,084원</span>
+            <span id="profitBeforeAdPct" class="ml-1 text-xs font-normal tabular-nums text-slate-500">(15.4%)</span>
           </span>
         </div>
 
@@ -277,8 +277,8 @@
             <p class="mt-0.5 text-[11px] text-slate-400">주문 1건당 실제 남는 금액</p>
           </div>
           <div class="text-right">
-            <p id="finalProfitValue" class="text-2xl font-bold tracking-tight tabular-nums text-emerald-600">3,873원</p>
-            <p id="finalProfitPct" class="text-xs font-semibold tabular-nums text-emerald-600">(15.5%)</p>
+            <p id="finalProfitValue" class="text-2xl font-bold tracking-tight tabular-nums text-rose-600">-583원</p>
+            <p id="finalProfitPct" class="text-xs font-semibold tabular-nums text-rose-600">(-2.9%)</p>
           </div>
         </div>
       </div>
@@ -289,7 +289,7 @@
           <p class="text-xs font-medium text-slate-300">현재 전환율 기준 적정 단가 마지노선</p>
           <p class="mt-0.5 text-[11px] text-slate-400">최종 순수익이 0원이 되는 최대 클릭단가 (VAT 별도)</p>
         </div>
-        <p id="maxCpcValue" class="text-xl font-bold tracking-tight tabular-nums text-white sm:text-2xl">1,028원</p>
+        <p id="maxCpcValue" class="text-xl font-bold tracking-tight tabular-nums text-white sm:text-2xl">421원</p>
       </div>
     </section>
 
@@ -358,11 +358,11 @@
     };
 
     const DEFAULTS = {
-      costRate: 35,
+      costRate: 40,
       brokerageFee: 7.8,
       paymentFee: 3.0,
       deliveryFee: 3400,
-      mgmtFee: 4.0,
+      mgmtFee: 10.0,
       taxRate: 4.0,
     };
 
@@ -462,7 +462,7 @@
     function updateUI() {
       const cpc = Math.max(0, safeNumber(els.cpcInput.value, 500));
       const cvr = Math.max(0.1, safeNumber(els.cvrInput.value, 15));
-      const aov = Math.max(1000, safeNumber(els.aovInput.value, 25000));
+      const aov = Math.max(1000, safeNumber(els.aovInput.value, 20000));
 
       const settings = {
         costRate: Math.max(0, safeNumber(els.costRateInput.value, DEFAULTS.costRate)),
