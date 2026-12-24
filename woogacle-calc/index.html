@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우가클 효율 계산기</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard / Inter 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 커스텀 슬라이더 스타일 (모바일 터치 최적화) */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* 숫자 입력칸 스피너 제거 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+  <div class="mx-auto max-w-md px-4 pt-5 sm:max-w-lg sm:pt-8">
+    <!-- 헤더 -->
+    <header class="mb-5 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">우가클 효율 계산기</h1>
+        <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">클릭단가와 전환율로 3초 만에 마진 확인</p>
+      </div>
+      <span id="statusBadge" class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-emerald-100 text-emerald-700">
+        남는 장사
+      </span>
+    </header>
+
+    <!-- 입력 섹션 -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 space-y-5">
+      <!-- 1. 클릭당 단가 (CPC) -->
+      <div>
+        <div class="mb-1 flex items-center justify-between gap-2">
+          <label for="cpcInput" class="text-sm font-semibold text-slate-800">클릭당 단가 (CPC, VAT 별도)</label>
+          <div class="relative flex items-center">
+            <input
+              id="cpcInput"
+              type="number"
+              inputmode="numeric"
+              min="50"
+              max="2000"
+              step="10"
+              value="500"
+              class="w-28 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 pr-8 text-right text-base font-bold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+            />
+            <span class="pointer-events-none absolute right-3 text-sm font-medium text-slate-500">원</span>
+          </div>
+        </div>
+        <p class="mb-2 text-[11px] text-slate-400">배민 광고관리 화면에 표시되는 입찰 단가 그대로 입력하세요.</p>
+        <input id="cpcSlider" type="range" min="100" max="1000" step="50" value="500" />
+        <div class="mt-1 flex justify-between text-[11px] font-medium text-slate-400">
+          <span>100원</span>
+          <span>500원</span>
+          <span>1,000원</span>
+        </div>
+      </div>
+
+      <!-- 2. 주문 전환율 (%) -->
+      <div>
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <label for="cvrInput" class="text-sm font-semibold text-slate-800">주문 전환율</label>
+          <div class="relative flex items-center">
+            <input
+              id="cvrInput"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              max="100"
+              step="1"
+              value="15"
+              class="w-28 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 pr-8 text-right text-base font-bold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+            />
+            <span class="pointer-events-none absolute right-3 text-sm font-medium text-slate-500">%</span>
+          </div>
+        </div>
+        <input id="cvrSlider" type="range" min="5" max="40" step="1" value="15" />
+        <div class="mt-1 flex justify-between text-[11px] font-medium text-slate-400">
+          <span>5%</span>
+          <span>15%</span>
+          <span>25%</span>
+          <span>40%</span>
+        </div>
+      </div>
+
+      <!-- 3. 평균 객단가 (원) -->
+      <div class="border-t border-slate-100 pt-4">
+        <div class="flex items-center justify-between gap-2">
+          <label for="aovInput" class="text-sm font-semibold text-slate-800">평균 객단가</label>
+          <div class="relative flex items-center">
+            <input
+              id="aovInput"
+              type="number"
+              inputmode="numeric"
+              min="1000"
+              step="500"
+              value="25000"
+              class="w-36 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 pr-8 text-right text-base font-bold tabular-nums text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none"
+            />
+            <span class="pointer-events-none absolute right-3 text-sm font-medium text-slate-500">원</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 접이식 마진 기준 설정 -->
+      <div class="border-t border-slate-100 pt-3">
+        <button
+          id="toggleAdvancedBtn"
+          type="button"
+          class="flex w-full items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+          aria-expanded="false"
+        >
+          <span>내 가게 마진 기준 설정</span>
+          <svg id="toggleArrow" class="h-4 w-4 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="advancedPanel" class="mt-3 hidden space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <p class="text-[11px] leading-relaxed text-slate-500">
+            민간 플랫폼 기본 수수료(부가세 10% 자동 반영) 및 관리비·세금 기준입니다.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- 원가율 -->
+            <div>
+              <label for="costRateInput" class="mb-1 block text-xs font-medium text-slate-600">원가율 (%)</label>
+              <div class="relative flex items-center">
+                <input id="costRateInput" type="number" inputmode="decimal" step="0.5" value="35"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- 중개수수료 -->
+            <div>
+              <label for="brokerageFeeInput" class="mb-1 block text-xs font-medium text-slate-600">중개수수료 (VAT별도)</label>
+              <div class="relative flex items-center">
+                <input id="brokerageFeeInput" type="number" inputmode="decimal" step="0.1" value="7.8"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- 선결제/결제수수료 -->
+            <div>
+              <label for="paymentFeeInput" class="mb-1 block text-xs font-medium text-slate-600">결제수수료 (VAT별도)</label>
+              <div class="relative flex items-center">
+                <input id="paymentFeeInput" type="number" inputmode="decimal" step="0.1" value="3.0"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- 배달비 -->
+            <div>
+              <label for="deliveryFeeInput" class="mb-1 block text-xs font-medium text-slate-600">배달비 (VAT별도)</label>
+              <div class="relative flex items-center">
+                <input id="deliveryFeeInput" type="number" inputmode="numeric" step="100" value="3400"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">원</span>
+              </div>
+            </div>
+
+            <!-- 관리비 -->
+            <div>
+              <label for="mgmtFeeInput" class="mb-1 block text-xs font-medium text-slate-600">관리비 (%)</label>
+              <div class="relative flex items-center">
+                <input id="mgmtFeeInput" type="number" inputmode="decimal" step="0.5" value="4.0"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+
+            <!-- 세금 -->
+            <div>
+              <label for="taxRateInput" class="mb-1 block text-xs font-medium text-slate-600">세금 (%)</label>
+              <div class="relative flex items-center">
+                <input id="taxRateInput" type="number" inputmode="decimal" step="0.5" value="4.0"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 pr-7 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-slate-900 focus:outline-none" />
+                <span class="pointer-events-none absolute right-2.5 text-xs text-slate-400">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1 text-right">
+            <button id="resetAdvancedBtn" type="button" class="text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-800">
+              기본값으로 초기화
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 섹션 (핵심 지표 카드) -->
+    <section class="mt-4 space-y-3">
+      <!-- 상단 2개 카드: CPA & 광고비 비중 -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">주문 1건당 광고비</p>
+          <p id="cpaValue" class="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">3,667원</p>
+          <p class="mt-1 text-[11px] text-slate-400">CPA · 부가세 10% 포함</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">객단가 대비 광고비</p>
+          <p id="adRatioValue" class="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">14.7%</p>
+          <p class="mt-1 text-[11px] text-slate-400">매출 대비 비중 (VAT 포함)</p>
+        </div>
+      </div>
+
+      <!-- 순수익 비교 카드 -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <span class="text-xs font-medium text-slate-500">광고 제외 예상 순수익</span>
+          <span class="text-sm font-semibold text-slate-700">
+            <span id="profitBeforeAdValue" class="tabular-nums">7,540원</span>
+            <span id="profitBeforeAdPct" class="ml-1 text-xs font-normal tabular-nums text-slate-500">(30.2%)</span>
+          </span>
+        </div>
+
+        <div class="mt-3 flex items-baseline justify-between">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">광고 포함 최종 순수익</p>
+            <p class="mt-0.5 text-[11px] text-slate-400">주문 1건당 실제 남는 금액</p>
+          </div>
+          <div class="text-right">
+            <p id="finalProfitValue" class="text-2xl font-bold tracking-tight tabular-nums text-emerald-600">3,873원</p>
+            <p id="finalProfitPct" class="text-xs font-semibold tabular-nums text-emerald-600">(15.5%)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 적정 클릭단가 마지노선 카드 -->
+      <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-900 p-4 text-white shadow-sm">
+        <div>
+          <p class="text-xs font-medium text-slate-300">현재 전환율 기준 적정 단가 마지노선</p>
+          <p class="mt-0.5 text-[11px] text-slate-400">최종 순수익이 0원이 되는 최대 클릭단가 (VAT 별도)</p>
+        </div>
+        <p id="maxCpcValue" class="text-xl font-bold tracking-tight tabular-nums text-white sm:text-2xl">1,028원</p>
+      </div>
+    </section>
+
+    <!-- 빠른 비교표 -->
+    <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">전환율별 빠른 비교</h2>
+        <span id="compareTableSubtitle" class="text-xs font-medium tabular-nums text-slate-500">클릭단가 500원 기준</span>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs font-semibold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">전환율</th>
+              <th class="px-3 py-2.5 text-right">1건당 광고비</th>
+              <th class="px-3 py-2.5 text-right">최종 순수익</th>
+            </tr>
+          </thead>
+          <tbody id="compareTableBody" class="divide-y divide-slate-100 bg-white text-xs sm:text-sm">
+            <!-- JS로 동적 생성 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 하단 안내 -->
+    <footer class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">
+      * 중개수수료, 결제수수료, 배달비, 클릭 광고비(우가클)는 부가세(10%)를 자동 반영하여 계산합니다.<br />
+      * 실제 정산 금액은 할인 쿠폰, 지역별 배달비 등에 따라 차이가 있을 수 있습니다.
+    </footer>
+  </div>
+
+  <script>
+    // DOM 요소 참조
+    const els = {
+      cpcInput: document.getElementById('cpcInput'),
+      cpcSlider: document.getElementById('cpcSlider'),
+      cvrInput: document.getElementById('cvrInput'),
+      cvrSlider: document.getElementById('cvrSlider'),
+      aovInput: document.getElementById('aovInput'),
+
+      toggleAdvancedBtn: document.getElementById('toggleAdvancedBtn'),
+      toggleArrow: document.getElementById('toggleArrow'),
+      advancedPanel: document.getElementById('advancedPanel'),
+      resetAdvancedBtn: document.getElementById('resetAdvancedBtn'),
+
+      costRateInput: document.getElementById('costRateInput'),
+      brokerageFeeInput: document.getElementById('brokerageFeeInput'),
+      paymentFeeInput: document.getElementById('paymentFeeInput'),
+      deliveryFeeInput: document.getElementById('deliveryFeeInput'),
+      mgmtFeeInput: document.getElementById('mgmtFeeInput'),
+      taxRateInput: document.getElementById('taxRateInput'),
+
+      statusBadge: document.getElementById('statusBadge'),
+      cpaValue: document.getElementById('cpaValue'),
+      adRatioValue: document.getElementById('adRatioValue'),
+      profitBeforeAdValue: document.getElementById('profitBeforeAdValue'),
+      profitBeforeAdPct: document.getElementById('profitBeforeAdPct'),
+      finalProfitValue: document.getElementById('finalProfitValue'),
+      finalProfitPct: document.getElementById('finalProfitPct'),
+      maxCpcValue: document.getElementById('maxCpcValue'),
+
+      compareTableSubtitle: document.getElementById('compareTableSubtitle'),
+      compareTableBody: document.getElementById('compareTableBody'),
+    };
+
+    const DEFAULTS = {
+      costRate: 35,
+      brokerageFee: 7.8,
+      paymentFee: 3.0,
+      deliveryFee: 3400,
+      mgmtFee: 4.0,
+      taxRate: 4.0,
+    };
+
+    const VAT = 1.1;
+
+    // 숫자 포맷터
+    const formatWon = (num) => {
+      if (!Number.isFinite(num)) return '0원';
+      return `${Math.round(num).toLocaleString('ko-KR')}원`;
+    };
+
+    const formatPct = (num) => {
+      if (!Number.isFinite(num)) return '0.0%';
+      return `${num.toFixed(1)}%`;
+    };
+
+    const safeNumber = (val, fallback = 0) => {
+      const parsed = parseFloat(val);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    };
+
+    // 핵심 계산 함수
+    function calculateMetrics(cpc, cvr, aov, settings) {
+      const safeCvr = Math.max(cvr, 0.1);
+      const safeAov = Math.max(aov, 1);
+
+      // 1. 주문 1건당 광고비 (CPA) — 클릭 광고비는 VAT 별도 단가이므로 10% 반영
+      const cpaExVat = cpc / (safeCvr / 100);
+      const cpa = cpaExVat * VAT;
+
+      // 2. 객단가 대비 광고비 비중 (%)
+      const adRatio = (cpa / safeAov) * 100;
+
+      // 3. 비용 계산 (중개수수료, 결제수수료, 배달비는 부가세 10% 자동 반영)
+      const costAmount = safeAov * (settings.costRate / 100);
+      const brokerageAmount = safeAov * (settings.brokerageFee / 100) * VAT;
+      const paymentAmount = safeAov * (settings.paymentFee / 100) * VAT;
+      const deliveryAmount = settings.deliveryFee * VAT;
+      const mgmtAmount = safeAov * (settings.mgmtFee / 100);
+      const taxAmount = safeAov * (settings.taxRate / 100);
+
+      const totalCostsBeforeAd =
+        costAmount + brokerageAmount + paymentAmount + deliveryAmount + mgmtAmount + taxAmount;
+
+      // 4. 광고 제외 예상 순수익
+      const profitBeforeAd = safeAov - totalCostsBeforeAd;
+      const profitBeforeAdPct = (profitBeforeAd / safeAov) * 100;
+
+      // 5. 광고 포함 최종 순수익 (CPA는 VAT 포함 금액)
+      const finalProfit = profitBeforeAd - cpa;
+      const finalProfitPct = (finalProfit / safeAov) * 100;
+
+      // 6. 적정 클릭단가 마지노선 (최종 순수익이 0원이 되는 CPC, VAT 별도 기준)
+      const maxCpc = profitBeforeAd > 0 ? (profitBeforeAd * (safeCvr / 100)) / VAT : 0;
+
+      return {
+        cpa,
+        adRatio,
+        profitBeforeAd,
+        profitBeforeAdPct,
+        finalProfit,
+        finalProfitPct,
+        maxCpc,
+      };
+    }
+
+    // 최종 순수익 구간별 상태 (적자 / 아슬아슬 / 남는 장사)
+    function getStatus(finalProfit, finalProfitPct) {
+      if (finalProfit < 0) {
+        return {
+          label: '적자 주의',
+          badgeClass: 'inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-rose-100 text-rose-700',
+          valueClass: 'text-2xl font-bold tracking-tight tabular-nums text-rose-600',
+          pctClass: 'text-xs font-semibold tabular-nums text-rose-600',
+          textClass: 'text-rose-600',
+        };
+      }
+      if (finalProfitPct < 5) {
+        return {
+          label: '아슬아슬',
+          badgeClass: 'inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-amber-100 text-amber-700',
+          valueClass: 'text-2xl font-bold tracking-tight tabular-nums text-amber-600',
+          pctClass: 'text-xs font-semibold tabular-nums text-amber-600',
+          textClass: 'text-amber-600',
+        };
+      }
+      return {
+        label: '남는 장사',
+        badgeClass: 'inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-emerald-100 text-emerald-700',
+        valueClass: 'text-2xl font-bold tracking-tight tabular-nums text-emerald-600',
+        pctClass: 'text-xs font-semibold tabular-nums text-emerald-600',
+        textClass: 'text-emerald-600',
+      };
+    }
+
+    // 화면 업데이트
+    function updateUI() {
+      const cpc = Math.max(0, safeNumber(els.cpcInput.value, 500));
+      const cvr = Math.max(0.1, safeNumber(els.cvrInput.value, 15));
+      const aov = Math.max(1000, safeNumber(els.aovInput.value, 25000));
+
+      const settings = {
+        costRate: Math.max(0, safeNumber(els.costRateInput.value, DEFAULTS.costRate)),
+        brokerageFee: Math.max(0, safeNumber(els.brokerageFeeInput.value, DEFAULTS.brokerageFee)),
+        paymentFee: Math.max(0, safeNumber(els.paymentFeeInput.value, DEFAULTS.paymentFee)),
+        deliveryFee: Math.max(0, safeNumber(els.deliveryFeeInput.value, DEFAULTS.deliveryFee)),
+        mgmtFee: Math.max(0, safeNumber(els.mgmtFeeInput.value, DEFAULTS.mgmtFee)),
+        taxRate: Math.max(0, safeNumber(els.taxRateInput.value, DEFAULTS.taxRate)),
+      };
+
+      const res = calculateMetrics(cpc, cvr, aov, settings);
+
+      // 핵심 지표 렌더링
+      els.cpaValue.textContent = formatWon(res.cpa);
+      els.adRatioValue.textContent = formatPct(res.adRatio);
+
+      els.profitBeforeAdValue.textContent = formatWon(res.profitBeforeAd);
+      els.profitBeforeAdPct.textContent = `(${formatPct(res.profitBeforeAdPct)})`;
+
+      els.finalProfitValue.textContent = formatWon(res.finalProfit);
+      els.finalProfitPct.textContent = `(${formatPct(res.finalProfitPct)})`;
+      els.maxCpcValue.textContent = formatWon(res.maxCpc);
+
+      // 상태 배지 및 색상 업데이트
+      const status = getStatus(res.finalProfit, res.finalProfitPct);
+      els.statusBadge.textContent = status.label;
+      els.statusBadge.className = status.badgeClass;
+      els.finalProfitValue.className = status.valueClass;
+      els.finalProfitPct.className = status.pctClass;
+
+      // 빠른 비교표 렌더링
+      els.compareTableSubtitle.textContent = `클릭단가 ${formatWon(cpc)} 기준`;
+      const compareRates = [10, 15, 20, 25];
+      els.compareTableBody.innerHTML = compareRates
+        .map((rate) => {
+          const row = calculateMetrics(cpc, rate, aov, settings);
+          const isCurrent = Math.round(cvr) === rate;
+          const rowColor = getStatus(row.finalProfit, row.finalProfitPct).textClass;
+          const rowBg = isCurrent ? 'bg-slate-50 font-semibold' : '';
+          const badge = isCurrent
+            ? '<span class="ml-1.5 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium text-white">현재</span>'
+            : '';
+
+          return `
+            <tr class="${rowBg}">
+              <td class="px-3 py-2.5 tabular-nums text-slate-800">${rate}%${badge}</td>
+              <td class="px-3 py-2.5 text-right tabular-nums text-slate-600">${formatWon(row.cpa)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold tabular-nums ${rowColor}">${formatWon(row.finalProfit)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // 슬라이더 <-> 숫자 입력 동기화
+    els.cpcSlider.addEventListener('input', (e) => {
+      els.cpcInput.value = e.target.value;
+      updateUI();
+    });
+    els.cpcInput.addEventListener('input', (e) => {
+      const val = safeNumber(e.target.value, 500);
+      els.cpcSlider.value = Math.min(1000, Math.max(100, val));
+      updateUI();
+    });
+
+    els.cvrSlider.addEventListener('input', (e) => {
+      els.cvrInput.value = e.target.value;
+      updateUI();
+    });
+    els.cvrInput.addEventListener('input', (e) => {
+      const val = safeNumber(e.target.value, 15);
+      els.cvrSlider.value = Math.min(40, Math.max(5, val));
+      updateUI();
+    });
+
+    // 객단가 및 고급 설정 이벤트 바인딩
+    [
+      els.aovInput,
+      els.costRateInput,
+      els.brokerageFeeInput,
+      els.paymentFeeInput,
+      els.deliveryFeeInput,
+      els.mgmtFeeInput,
+      els.taxRateInput,
+    ].forEach((input) => {
+      input.addEventListener('input', updateUI);
+    });
+
+    // 접이식 패널 토글
+    els.toggleAdvancedBtn.addEventListener('click', () => {
+      const isHidden = els.advancedPanel.classList.toggle('hidden');
+      els.toggleAdvancedBtn.setAttribute('aria-expanded', String(!isHidden));
+      els.toggleArrow.classList.toggle('rotate-180', !isHidden);
+    });
+
+    // 기본값 초기화
+    els.resetAdvancedBtn.addEventListener('click', () => {
+      els.costRateInput.value = DEFAULTS.costRate;
+      els.brokerageFeeInput.value = DEFAULTS.brokerageFee;
+      els.paymentFeeInput.value = DEFAULTS.paymentFee;
+      els.deliveryFeeInput.value = DEFAULTS.deliveryFee;
+      els.mgmtFeeInput.value = DEFAULTS.mgmtFee;
+      els.taxRateInput.value = DEFAULTS.taxRate;
+      updateUI();
+    });
+
+    // 초기 실행
+    updateUI();
+  </script>
+</body>
+</html>
