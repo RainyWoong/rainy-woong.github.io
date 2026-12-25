@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>사장님 인건비 계산기</title>
+  <meta name="description" content="1인 사장 실질 시급과 직원·알바 월 총 인건비 부담액을 3초 만에 확인하는 무료 계산기" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [hidden] { display: none !important; }
+    button, input { font-family: inherit; }
+    button { -webkit-appearance: none; appearance: none; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+    .wrap {
+      max-width: 32rem;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* ---------- Header ---------- */
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .header-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* ---------- Top insight banner ---------- */
+    .insight {
+      margin-top: 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      padding: 2px 14px;
+    }
+    .insight-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 0;
+    }
+    .insight-row + .insight-row { border-top: 1px solid #f1f5f9; }
+    .insight-tag {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      margin-top: 1px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .insight-tag.dark { background: #0f172a; color: #ffffff; }
+    .insight-tag.green { background: #d1fae5; color: #047857; }
+    .insight-text {
+      margin: 0;
+      min-width: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .insight-text strong { color: #0f172a; font-weight: 800; }
+
+    /* ---------- Tabs ---------- */
+    .tabs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tab {
+      min-height: 48px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tab.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+    .tab:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+    /* ---------- Panels ---------- */
+    .panel {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .card-title {
+      margin: 10px 0 2px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-2 > * { min-width: 0; }
+    .result-mini-grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+
+    /* ---------- Inputs ---------- */
+    .inputs-card { display: flex; flex-direction: column; gap: 14px; }
+    .divider-top { border-top: 1px solid #f1f5f9; padding-top: 14px; }
+    .field { min-width: 0; }
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .field-head .field-label { margin-bottom: 0; }
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+    .field-help {
+      margin: -3px 0 7px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #94a3b8;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus {
+      outline: none;
+      border-color: #0f172a;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+    .input-wrap .input { padding-right: 40px; }
+    .input.name-input { padding: 0 12px; text-align: left; }
+    .unit {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .inline-note {
+      margin: -4px 0 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 36px;
+      padding: 0 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .chip:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+    /* ---------- Results ---------- */
+    .result-card { display: flex; flex-direction: column; }
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .result-label {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.rose { background: #ffe4e6; color: #be123c; }
+    .badge.amber { background: #fef3c7; color: #b45309; }
+    .badge.green { background: #d1fae5; color: #047857; }
+    .hero-value {
+      margin: 6px 0 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+    }
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+    .divider { height: 1px; background: #f1f5f9; margin: 14px 0; }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row-between.align-start { align-items: flex-start; }
+    .text-right { text-align: right; }
+    .mid-value {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+    .tone-slate { color: #0f172a; }
+    .tone-green { color: #047857; }
+    .tone-rose { color: #be123c; }
+    .tone-amber { color: #b45309; }
+
+    .mini-card { padding: 14px 16px; }
+    .mini-label {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.35;
+    }
+    .mini-value {
+      margin: 5px 0 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-sub {
+      margin: 3px 0 0;
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Staff list ---------- */
+    .staff-list { display: flex; flex-direction: column; gap: 12px; }
+    .staff-card { display: flex; flex-direction: column; gap: 12px; }
+    .staff-head { display: flex; align-items: center; gap: 8px; }
+    .name-input { flex: 1 1 auto; height: 42px; font-size: 15px; }
+    .remove-btn {
+      flex: 0 0 auto;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #fecdd3;
+      border-radius: 12px;
+      background: #fff1f2;
+      color: #be123c;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .remove-btn:focus-visible { outline: 2px solid #be123c; outline-offset: 2px; }
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 12px;
+      background: #f1f5f9;
+    }
+    .seg-btn {
+      height: 36px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .seg-btn:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field-grid > * { min-width: 0; }
+    .field-grid .field-label { font-size: 12px; }
+    .field-grid .input { height: 42px; font-size: 15px; }
+
+    .row-result {
+      border: 1px solid #eef2f7;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 12px;
+    }
+    .row-result-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .row-result-label { font-size: 12px; font-weight: 600; color: #64748b; }
+    .row-total {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-badge {
+      display: inline-block;
+      margin: 8px 0 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .row-note {
+      margin: 7px 0 0;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #94a3b8;
+    }
+    .row-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+      margin-top: 10px;
+    }
+    .row-breakdown > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+    .rb-label { font-size: 11px; font-weight: 600; color: #94a3b8; white-space: nowrap; }
+    .rb-value {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .row-hourly-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .row-effective {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-effective-pct {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-btn {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 12px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 14px;
+      background: transparent;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .add-btn:hover { background: #ffffff; }
+    .add-btn:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+    /* ---------- Toggles ---------- */
+    .toggle-card { padding: 4px 16px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      cursor: pointer;
+    }
+    .toggle-row + .toggle-row { border-top: 1px solid #f1f5f9; }
+    .toggle-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+    .toggle-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+    .switch {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 28px;
+      margin: 0;
+      border: none;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      transition: transform 0.15s ease;
+    }
+    .switch:checked { background: #0f172a; }
+    .switch:checked::after { transform: translateX(18px); }
+    .switch:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+    /* ---------- Staff summary ---------- */
+    .ratio-box {
+      flex: 0 0 auto;
+      min-width: 112px;
+      border: 1px solid #eef2f7;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 8px 12px;
+      text-align: right;
+    }
+    .ratio-value {
+      margin: 2px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .breakdown-table th {
+      padding: 0 0 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: left;
+    }
+    .breakdown-table td {
+      padding: 7px 0;
+      border-top: 1px solid #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      vertical-align: baseline;
+    }
+    .breakdown-table th.num,
+    .breakdown-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .breakdown-table td.num { font-weight: 700; color: #0f172a; }
+    .breakdown-table td.amount { width: 112px; }
+    .breakdown-table td.share { width: 58px; color: #94a3b8; font-weight: 600; }
+    .breakdown-table tfoot td {
+      border-top: 1.5px solid #e2e8f0;
+      padding-top: 9px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .breakdown-table tfoot td.share { color: #0f172a; }
+    .tbl-sub { font-size: 10.5px; font-weight: 500; color: #94a3b8; }
+    .tbl-note {
+      margin: 10px 0 0;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+
+    /* ---------- Disclaimer / footer ---------- */
+    .disclaimer {
+      margin-top: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 14px 16px;
+    }
+    .disclaimer-title {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .disclaimer ul {
+      margin: 0;
+      padding-left: 16px;
+      list-style: disc;
+    }
+    .disclaimer li {
+      margin: 2px 0;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #64748b;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .disclaimer strong { color: #334155; font-weight: 700; }
+    .footer {
+      margin-top: 14px;
+      padding: 0 4px;
+      text-align: center;
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: #94a3b8;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 640px) {
+      .wrap { max-width: 34rem; padding-top: 32px; }
+      .card { padding: 20px; }
+      .toggle-card { padding: 6px 20px; }
+      .mini-card { padding: 16px 18px; }
+      .header h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <h1>사장님 인건비 계산기</h1>
+      <p class="header-sub">내 실질 시급과 직원 부담액, 3초 만에 확인</p>
+    </header>
+
+    <!-- 핵심 배너 -->
+    <section class="insight" aria-label="사장 월급, 원가에 넣나요?">
+      <div class="insight-row">
+        <span class="insight-tag dark">내 통장 실수령 기준</span>
+        <p class="insight-text">사장 월급 <strong>안 넣음 (0원)</strong> — 남는 돈 전체가 내 월급</p>
+      </div>
+      <div class="insight-row">
+        <span class="insight-tag green">진짜 사업 수익 기준</span>
+        <p class="insight-text">사장 월급 <strong>먼저 뺌</strong> — 내가 빠져도 가게가 굴러가는지 확인</p>
+      </div>
+    </section>
+
+    <!-- 탭 -->
+    <nav class="tabs" role="tablist" aria-label="계산기 종류">
+      <button id="tabSolo" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panelSolo">1인 사장</button>
+      <button id="tabStaff" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelStaff" tabindex="-1">직원·알바</button>
+    </nav>
+
+    <!-- 탭 1: 1인 사장 -->
+    <section id="panelSolo" class="panel" role="tabpanel" aria-labelledby="tabSolo">
+      <div class="card inputs-card">
+        <div class="field">
+          <div class="field-head">
+            <label for="soloSalary" class="field-label">희망 월급</label>
+          </div>
+          <div class="input-wrap">
+            <input id="soloSalary" class="input money" type="text" inputmode="numeric" autocomplete="off" value="3,000,000" />
+            <span class="unit">원</span>
+          </div>
+          <div class="chips" role="group" aria-label="희망 월급 빠른 선택">
+            <button type="button" class="chip" data-salary="2000000">200만</button>
+            <button type="button" class="chip" data-salary="3000000">300만</button>
+            <button type="button" class="chip" data-salary="4000000">400만</button>
+            <button type="button" class="chip" data-salary="5000000">500만</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="soloHours" class="field-label">하루 근무시간</label>
+            <div class="input-wrap">
+              <input id="soloHours" class="input" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="10" />
+              <span class="unit">시간</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="soloDays" class="field-label">주 근무일수</label>
+            <div class="input-wrap">
+              <input id="soloDays" class="input" type="number" inputmode="numeric" min="0" max="7" step="1" value="6" />
+              <span class="unit">일</span>
+            </div>
+          </div>
+        </div>
+        <p id="soloWorkSummary" class="inline-note">주 60시간 · 월 약 260.7시간 근무</p>
+
+        <div class="field divider-top">
+          <label for="soloProfit" class="field-label">한 달 남는 돈 (예상)</label>
+          <p class="field-help">원가·수수료·고정비 뺀 금액</p>
+          <div class="input-wrap">
+            <input id="soloProfit" class="input money" type="text" inputmode="numeric" autocomplete="off" value="3,500,000" />
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field divider-top">
+          <label for="soloRevenue" class="field-label">월 매출 (선택)</label>
+          <p class="field-help">매출 대비 비중 계산용, 0이면 숨김</p>
+          <div class="input-wrap">
+            <input id="soloRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" />
+            <span class="unit">원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <span class="result-label">내 실질 시급</span>
+          <span id="soloBadge" class="badge green">목표 달성</span>
+        </div>
+        <p id="soloHourly" class="hero-value tone-slate">13,425원</p>
+        <p id="soloHourlySub" class="hero-sub">2026 최저시급 10,320원 대비 130.1% · +3,105원</p>
+
+        <div class="divider"></div>
+
+        <div class="row-between">
+          <div>
+            <p class="result-label">진짜 장사 수익</p>
+            <p class="field-help" style="margin:2px 0 0;">한 달 남는 돈 − 희망 월급</p>
+          </div>
+          <div class="text-right">
+            <p id="soloTrueProfit" class="mid-value tone-green">+500,000원</p>
+            <p id="soloTrueProfitSub" class="hero-sub">매출 대비 5.0%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 result-mini-grid">
+        <div class="card mini-card">
+          <p class="mini-label">월 근무시간</p>
+          <p id="soloMonthlyHours" class="mini-value">약 260.7시간</p>
+          <p id="soloMonthlyHoursSub" class="mini-sub">주 60시간 × 4.345주</p>
+        </div>
+        <div id="soloSalaryRatioCard" class="card mini-card">
+          <p class="mini-label">매출 대비 희망 월급</p>
+          <p id="soloSalaryRatio" class="mini-value">30.0%</p>
+          <p id="soloProfitRatioSub" class="mini-sub">남는 돈 비중 35.0%</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 직원·알바 -->
+    <section id="panelStaff" class="panel" role="tabpanel" aria-labelledby="tabStaff" hidden>
+      <div id="staffList" class="staff-list"></div>
+      <button id="addStaffBtn" type="button" class="add-btn">+ 직원·알바 추가</button>
+
+      <div class="card toggle-card">
+        <p class="card-title">사업주 부담 항목</p>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-title">주휴수당 자동 계산</span>
+            <span class="toggle-sub">시급제 · 주 15시간 이상일 때</span>
+          </span>
+          <input id="toggleHoliday" type="checkbox" class="switch" checked />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-title">4대보험 사업주 부담분</span>
+            <span class="toggle-sub">참고 추정치 · 약 10.6%</span>
+          </span>
+          <input id="toggleInsurance" type="checkbox" class="switch" checked />
+        </label>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-title">퇴직금 월 적립</span>
+            <span class="toggle-sub">1년 이상 · 주 15시간 이상 근무 시</span>
+          </span>
+          <input id="toggleSeverance" type="checkbox" class="switch" checked />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="staffRevenue" class="field-label">월 매출 (선택)</label>
+          <p class="field-help">매출 대비 인건비율 계산용, 0이면 숨김</p>
+          <div class="input-wrap">
+            <input id="staffRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" />
+            <span class="unit">원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card result-card" aria-live="polite">
+        <div class="row-between align-start">
+          <div style="min-width:0;">
+            <p class="result-label">월 총 부담액</p>
+            <p id="staffTotal" class="hero-value">0원</p>
+            <p id="staffCountNote" class="hero-sub">직원·알바 총 0명 기준</p>
+          </div>
+          <div id="staffRatioWrap" class="ratio-box">
+            <p class="mini-label">매출 대비 인건비율</p>
+            <p id="staffRatio" class="ratio-value">0.0%</p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th class="num">금액</th>
+              <th class="num">비중</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>월 기본급</td>
+              <td id="sumBase" class="num amount">0원</td>
+              <td id="shareBase" class="num share">0.0%</td>
+            </tr>
+            <tr>
+              <td>주휴수당</td>
+              <td id="sumHoliday" class="num amount">0원</td>
+              <td id="shareHoliday" class="num share">0.0%</td>
+            </tr>
+            <tr>
+              <td>4대보험 <span class="tbl-sub">(약 10.6%)</span></td>
+              <td id="sumInsurance" class="num amount">0원</td>
+              <td id="shareInsurance" class="num share">0.0%</td>
+            </tr>
+            <tr>
+              <td>퇴직금 월 적립</td>
+              <td id="sumSeverance" class="num amount">0원</td>
+              <td id="shareSeverance" class="num share">0.0%</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>합계</td>
+              <td id="sumTotal" class="num amount">0원</td>
+              <td id="shareTotal" class="num share">0.0%</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="tbl-note">* 월급제 직원은 월급에 주휴수당이 포함된 것으로 보고, 주 15시간 이상 근무로 가정합니다.</p>
+      </div>
+    </section>
+
+    <!-- 참고 안내 -->
+    <section class="disclaimer" aria-label="참고 안내">
+      <p class="disclaimer-title">참고용 안내</p>
+      <ul>
+        <li>2026년 최저시급은 <strong>10,320원</strong>(고용노동부 기준)입니다.</li>
+        <li>4대보험 사업주 부담률(약 10.6%)·주휴수당·퇴직금은 근로계약 내용, 4주 평균 근로시간 산정 방식, 5인 미만/이상 여부 등에 따라 달라질 수 있는 <strong>참고용 추정치</strong>입니다.</li>
+        <li>실제 급여·보험료·퇴직금은 근로계약서와 고용노동부·4대보험 기준으로 최종 확인하세요.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      모든 계산은 내 브라우저에서만 처리되며, 입력한 값은 어디에도 저장·전송되지 않습니다.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const WEEKS_PER_MONTH = 4.345;
+      const MIN_WAGE = 10320;
+      const INSURANCE_RATE = 0.106;
+      const HOLIDAY_MIN_WEEKLY_HOURS = 15;
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        tabSolo: $('tabSolo'),
+        tabStaff: $('tabStaff'),
+        panelSolo: $('panelSolo'),
+        panelStaff: $('panelStaff'),
+        soloSalary: $('soloSalary'),
+        soloHours: $('soloHours'),
+        soloDays: $('soloDays'),
+        soloProfit: $('soloProfit'),
+        soloRevenue: $('soloRevenue'),
+        staffRevenue: $('staffRevenue'),
+        soloWorkSummary: $('soloWorkSummary'),
+        soloBadge: $('soloBadge'),
+        soloHourly: $('soloHourly'),
+        soloHourlySub: $('soloHourlySub'),
+        soloTrueProfit: $('soloTrueProfit'),
+        soloTrueProfitSub: $('soloTrueProfitSub'),
+        soloMonthlyHours: $('soloMonthlyHours'),
+        soloMonthlyHoursSub: $('soloMonthlyHoursSub'),
+        soloSalaryRatioCard: $('soloSalaryRatioCard'),
+        soloSalaryRatio: $('soloSalaryRatio'),
+        soloProfitRatioSub: $('soloProfitRatioSub'),
+        staffList: $('staffList'),
+        addStaffBtn: $('addStaffBtn'),
+        toggleHoliday: $('toggleHoliday'),
+        toggleInsurance: $('toggleInsurance'),
+        toggleSeverance: $('toggleSeverance'),
+        staffTotal: $('staffTotal'),
+        staffCountNote: $('staffCountNote'),
+        staffRatioWrap: $('staffRatioWrap'),
+        staffRatio: $('staffRatio'),
+        sumBase: $('sumBase'),
+        sumHoliday: $('sumHoliday'),
+        sumInsurance: $('sumInsurance'),
+        sumSeverance: $('sumSeverance'),
+        sumTotal: $('sumTotal'),
+        shareBase: $('shareBase'),
+        shareHoliday: $('shareHoliday'),
+        shareInsurance: $('shareInsurance'),
+        shareSeverance: $('shareSeverance'),
+        shareTotal: $('shareTotal'),
+      };
+
+      // ---------- helpers ----------
+      const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
+      const formatWon = (n) => (isNum(n) ? Math.round(n).toLocaleString('ko-KR') + '원' : '0원');
+      const formatSignedWon = (n) => {
+        if (!isNum(n)) return '0원';
+        const r = Math.round(n);
+        if (r > 0) return '+' + r.toLocaleString('ko-KR') + '원';
+        return r.toLocaleString('ko-KR') + '원';
+      };
+      const formatPct = (n) => (isNum(n) ? n.toFixed(1) + '%' : '0.0%');
+      const formatNum = (n) => {
+        if (!isNum(n)) return '0';
+        return Number.isInteger(n)
+          ? n.toLocaleString('ko-KR')
+          : (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+      };
+      const parseMoney = (str) => {
+        const digits = String(str == null ? '' : str).replace(/[^\d]/g, '');
+        if (!digits) return 0;
+        const n = parseInt(digits, 10);
+        return Number.isFinite(n) ? n : 0;
+      };
+      const toNum = (str, fallback) => {
+        const n = parseFloat(String(str == null ? '' : str).replace(/,/g, ''));
+        return Number.isFinite(n) ? n : (fallback || 0);
+      };
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+      // 숫자 입력칸에 콤마를 넣고 커서 위치를 유지
+      function formatMoneyInput(el) {
+        const raw = el.value;
+        const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+        const digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+        let digits = raw.replace(/\D/g, '');
+        if (digits.length > 10) digits = digits.slice(0, 10);
+        digits = digits.replace(/^0+(?=\d)/, '');
+        const formatted = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        el.value = formatted;
+        if (document.activeElement === el) {
+          let pos = 0;
+          if (digits && digitsBefore > 0) {
+            const target = Math.min(digitsBefore, digits.length);
+            let seen = 0;
+            pos = formatted.length;
+            for (let i = 0; i < formatted.length; i++) {
+              if (/\d/.test(formatted[i])) seen += 1;
+              if (seen === target) { pos = i + 1; break; }
+            }
+          }
+          el.setSelectionRange(pos, pos);
+        }
+      }
+
+      // ---------- Tab 1: 1인 사장 ----------
+      function calcSolo() {
+        const wage = parseMoney(els.soloSalary.value);
+        const hoursPerDay = clamp(toNum(els.soloHours.value, 0), 0, 24);
+        const daysPerWeek = clamp(toNum(els.soloDays.value, 0), 0, 7);
+        const profit = parseMoney(els.soloProfit.value);
+        const revenue = parseMoney(els.soloRevenue.value);
+
+        const weeklyHours = hoursPerDay * daysPerWeek;
+        const monthlyHours = weeklyHours * WEEKS_PER_MONTH;
+        const hourly = monthlyHours > 0 ? profit / monthlyHours : 0;
+        const hourlyPct = (hourly / MIN_WAGE) * 100;
+        const diff = hourly - MIN_WAGE;
+        const trueProfit = profit - wage;
+
+        return {
+          wage, hoursPerDay, daysPerWeek, profit, revenue,
+          weeklyHours, monthlyHours, hourly, hourlyPct, diff, trueProfit,
+        };
+      }
+
+      function renderSolo() {
+        const c = calcSolo();
+
+        let label = '목표 달성';
+        let badgeTone = 'green';
+        let heroTone = 'tone-slate';
+        if (c.hourly < MIN_WAGE) {
+          label = '최저시급 미만 주의';
+          badgeTone = 'rose';
+          heroTone = 'tone-rose';
+        } else if (c.trueProfit < 0) {
+          label = '목표 미달';
+          badgeTone = 'amber';
+          heroTone = 'tone-amber';
+        }
+        els.soloBadge.textContent = label;
+        els.soloBadge.className = 'badge ' + badgeTone;
+
+        els.soloHourly.textContent = formatWon(c.hourly);
+        els.soloHourly.className = 'hero-value ' + heroTone;
+        els.soloHourlySub.textContent =
+          '2026 최저시급 ' + MIN_WAGE.toLocaleString('ko-KR') + '원 대비 ' +
+          formatPct(c.hourlyPct) + ' · ' + formatSignedWon(c.diff);
+
+        els.soloTrueProfit.textContent = formatSignedWon(c.trueProfit);
+        els.soloTrueProfit.className = 'mid-value ' + (c.trueProfit < 0 ? 'tone-rose' : 'tone-green');
+
+        if (c.revenue > 0) {
+          els.soloTrueProfitSub.hidden = false;
+          els.soloTrueProfitSub.textContent = '매출 대비 ' + formatPct((c.trueProfit / c.revenue) * 100);
+        } else {
+          els.soloTrueProfitSub.hidden = true;
+        }
+
+        if (c.monthlyHours > 0) {
+          els.soloMonthlyHours.textContent = '약 ' + c.monthlyHours.toFixed(1) + '시간';
+          els.soloMonthlyHoursSub.textContent = '주 ' + formatNum(c.weeklyHours) + '시간 × ' + WEEKS_PER_MONTH + '주';
+          els.soloWorkSummary.textContent = '주 ' + formatNum(c.weeklyHours) + '시간 · 월 약 ' + c.monthlyHours.toFixed(1) + '시간 근무';
+        } else {
+          els.soloMonthlyHours.textContent = '0시간';
+          els.soloMonthlyHoursSub.textContent = '하루·주 근무일수 입력';
+          els.soloWorkSummary.textContent = '하루 근무시간과 주 근무일수를 입력하세요';
+        }
+
+        if (c.revenue > 0) {
+          els.soloSalaryRatioCard.hidden = false;
+          els.soloSalaryRatio.textContent = formatPct((c.wage / c.revenue) * 100);
+          els.soloProfitRatioSub.textContent = '남는 돈 비중 ' + formatPct((c.profit / c.revenue) * 100);
+        } else {
+          els.soloSalaryRatioCard.hidden = true;
+        }
+
+        document.querySelectorAll('.chip').forEach((chip) => {
+          chip.classList.toggle('active', Number(chip.dataset.salary) === c.wage);
+        });
+      }
+
+      // ---------- Tab 2: 직원·알바 ----------
+      function readStaffRow(card) {
+        return {
+          mode: card.dataset.mode === 'monthly' ? 'monthly' : 'hourly',
+          wage: parseMoney(card.querySelector('.row-wage').value),
+          hoursPerDay: clamp(toNum(card.querySelector('.row-hours').value, 0), 0, 24),
+          daysPerWeek: clamp(toNum(card.querySelector('.row-days').value, 0), 0, 7),
+          salary: parseMoney(card.querySelector('.row-salary').value),
+          heads: clamp(toNum(card.querySelector('.row-heads').value, 0), 0, 99),
+        };
+      }
+
+      function calcStaffRow(row, opts) {
+        const heads = row.heads;
+        let base = 0, holiday = 0, insurance = 0, severance = 0, total = 0;
+        let weeklyHours = 0, monthlyHours = 0, ineligible = false, effectiveHourly = null;
+
+        if (row.mode === 'monthly') {
+          base = row.salary * heads;
+          holiday = 0; // 월급제는 주휴수당이 월급에 포함된 것으로 간주
+          insurance = opts.insurance ? base * INSURANCE_RATE : 0;
+          severance = opts.severance ? base / 12 : 0;
+          total = base + holiday + insurance + severance;
+        } else {
+          weeklyHours = row.hoursPerDay * row.daysPerWeek;
+          monthlyHours = weeklyHours * WEEKS_PER_MONTH;
+          base = row.wage * monthlyHours * heads;
+          ineligible = weeklyHours < HOLIDAY_MIN_WEEKLY_HOURS;
+
+          const holidayHours = ineligible ? 0 : (Math.min(weeklyHours, 40) / 40) * 8;
+          holiday = (opts.holiday && !ineligible) ? holidayHours * row.wage * WEEKS_PER_MONTH * heads : 0;
+
+          insurance = opts.insurance ? (base + holiday) * INSURANCE_RATE : 0;
+          severance = (opts.severance && !ineligible) ? (base + holiday) / 12 : 0;
+          total = base + holiday + insurance + severance;
+          effectiveHourly = (monthlyHours > 0 && heads > 0) ? total / (monthlyHours * heads) : 0;
+        }
+
+        return { base, holiday, insurance, severance, total, weeklyHours, monthlyHours, ineligible, effectiveHourly, heads };
+      }
+
+      function renderStaff() {
+        const opts = {
+          holiday: els.toggleHoliday.checked,
+          insurance: els.toggleInsurance.checked,
+          severance: els.toggleSeverance.checked,
+        };
+        const cards = Array.prototype.slice.call(els.staffList.querySelectorAll('.staff-card'));
+        const revenue = parseMoney(els.staffRevenue.value);
+        const sums = { base: 0, holiday: 0, insurance: 0, severance: 0, total: 0, heads: 0 };
+
+        cards.forEach((card) => {
+          const row = readStaffRow(card);
+          const r = calcStaffRow(row, opts);
+
+          card.querySelector('.row-total').textContent = formatWon(r.total);
+          card.querySelector('.row-base').textContent = formatWon(r.base);
+          card.querySelector('.row-holiday').textContent = formatWon(r.holiday);
+          card.querySelector('.row-insurance').textContent = formatWon(r.insurance);
+          card.querySelector('.row-severance').textContent = formatWon(r.severance);
+
+          const badge = card.querySelector('.row-badge');
+          badge.hidden = !(row.mode === 'hourly' && r.weeklyHours < HOLIDAY_MIN_WEEKLY_HOURS);
+
+          const note = card.querySelector('.row-note');
+          note.hidden = row.mode !== 'monthly';
+
+          const effLine = card.querySelector('.row-hourly-line');
+          if (row.mode === 'hourly') {
+            effLine.hidden = false;
+            card.querySelector('.row-effective').textContent = formatWon(r.effectiveHourly);
+            card.querySelector('.row-effective-pct').textContent =
+              '최저시급 대비 ' + formatPct((r.effectiveHourly / MIN_WAGE) * 100);
+          } else {
+            effLine.hidden = true;
+          }
+
+          sums.base += r.base;
+          sums.holiday += r.holiday;
+          sums.insurance += r.insurance;
+          sums.severance += r.severance;
+          sums.total += r.total;
+          sums.heads += r.heads;
+        });
+
+        const share = (v) => (sums.total > 0 ? formatPct((v / sums.total) * 100) : '0.0%');
+
+        els.staffTotal.textContent = formatWon(sums.total);
+        els.staffCountNote.textContent = '직원·알바 총 ' + formatNum(sums.heads) + '명 기준';
+        els.sumBase.textContent = formatWon(sums.base);
+        els.sumHoliday.textContent = formatWon(sums.holiday);
+        els.sumInsurance.textContent = formatWon(sums.insurance);
+        els.sumSeverance.textContent = formatWon(sums.severance);
+        els.sumTotal.textContent = formatWon(sums.total);
+        els.shareBase.textContent = share(sums.base);
+        els.shareHoliday.textContent = share(sums.holiday);
+        els.shareInsurance.textContent = share(sums.insurance);
+        els.shareSeverance.textContent = share(sums.severance);
+        els.shareTotal.textContent = sums.total > 0 ? '100%' : '0.0%';
+
+        if (revenue > 0) {
+          els.staffRatioWrap.hidden = false;
+          els.staffRatio.textContent = formatPct((sums.total / revenue) * 100);
+        } else {
+          els.staffRatioWrap.hidden = true;
+        }
+      }
+
+      function applyMode(card, mode) {
+        card.dataset.mode = mode;
+        card.querySelectorAll('.seg-btn').forEach((btn) => {
+          const on = btn.dataset.mode === mode;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        card.querySelectorAll('.hourly-only').forEach((el) => { el.hidden = mode !== 'hourly'; });
+        card.querySelectorAll('.monthly-only').forEach((el) => { el.hidden = mode !== 'monthly'; });
+      }
+
+      function createStaffRow(data) {
+        const d = Object.assign({
+          name: '직원',
+          mode: 'hourly',
+          wage: 10320,
+          hoursPerDay: 6,
+          daysPerWeek: 5,
+          salary: 2156880,
+          heads: 1,
+        }, data || {});
+
+        const card = document.createElement('div');
+        card.className = 'card staff-card';
+        card.innerHTML = [
+          '<div class="staff-head">',
+          '  <input class="input name-input" type="text" maxlength="20" placeholder="직원 이름 (예: 평일 알바)" aria-label="직원 이름" autocomplete="off" />',
+          '  <button type="button" class="remove-btn" aria-label="이 직원 삭제">삭제</button>',
+          '</div>',
+          '<div class="segment" role="group" aria-label="급여 형태">',
+          '  <button type="button" class="seg-btn" data-mode="hourly" aria-pressed="true">시급제</button>',
+          '  <button type="button" class="seg-btn" data-mode="monthly" aria-pressed="false">월급제</button>',
+          '</div>',
+          '<div class="field-grid">',
+          '  <div class="field hourly-only">',
+          '    <label class="field-label">시급</label>',
+          '    <div class="input-wrap"><input class="input money row-wage" type="text" inputmode="numeric" autocomplete="off" aria-label="시급" /><span class="unit">원</span></div>',
+          '  </div>',
+          '  <div class="field hourly-only">',
+          '    <label class="field-label">하루 근무시간</label>',
+          '    <div class="input-wrap"><input class="input row-hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" aria-label="하루 근무시간" /><span class="unit">시간</span></div>',
+          '  </div>',
+          '  <div class="field hourly-only">',
+          '    <label class="field-label">주 근무일수</label>',
+          '    <div class="input-wrap"><input class="input row-days" type="number" inputmode="numeric" min="0" max="7" step="1" aria-label="주 근무일수" /><span class="unit">일</span></div>',
+          '  </div>',
+          '  <div class="field monthly-only" hidden>',
+          '    <label class="field-label">월급</label>',
+          '    <div class="input-wrap"><input class="input money row-salary" type="text" inputmode="numeric" autocomplete="off" aria-label="월급" /><span class="unit">원</span></div>',
+          '  </div>',
+          '  <div class="field">',
+          '    <label class="field-label">인원수</label>',
+          '    <div class="input-wrap"><input class="input row-heads" type="number" inputmode="numeric" min="0" max="99" step="1" aria-label="인원수" /><span class="unit">명</span></div>',
+          '  </div>',
+          '</div>',
+          '<div class="row-result">',
+          '  <div class="row-result-top">',
+          '    <span class="row-result-label">월 부담액</span>',
+          '    <span class="row-total">0원</span>',
+          '  </div>',
+          '  <p class="row-badge" hidden>주 15시간 미만 적용 제외</p>',
+          '  <p class="row-note" hidden>월급제는 주휴수당이 월급에 포함된 것으로 계산합니다.</p>',
+          '  <div class="row-breakdown">',
+          '    <div><span class="rb-label">기본급</span><span class="rb-value row-base">0원</span></div>',
+          '    <div><span class="rb-label">주휴수당</span><span class="rb-value row-holiday">0원</span></div>',
+          '    <div><span class="rb-label">4대보험(약)</span><span class="rb-value row-insurance">0원</span></div>',
+          '    <div><span class="rb-label">퇴직금 적립</span><span class="rb-value row-severance">0원</span></div>',
+          '  </div>',
+          '  <div class="row-hourly-line">',
+          '    <span class="rb-label">실질 시급</span>',
+          '    <span class="row-effective">0원</span>',
+          '    <span class="row-effective-pct">최저시급 대비 0.0%</span>',
+          '  </div>',
+          '</div>',
+        ].join('\n');
+
+        card.querySelector('.name-input').value = d.name;
+        card.querySelector('.row-wage').value = Number(d.wage).toLocaleString('ko-KR');
+        card.querySelector('.row-hours').value = d.hoursPerDay;
+        card.querySelector('.row-days').value = d.daysPerWeek;
+        card.querySelector('.row-salary').value = Number(d.salary).toLocaleString('ko-KR');
+        card.querySelector('.row-heads').value = d.heads;
+
+        applyMode(card, d.mode);
+        return card;
+      }
+
+      function refreshRemoveButtons() {
+        const cards = els.staffList.querySelectorAll('.staff-card');
+        cards.forEach((card) => {
+          card.querySelector('.remove-btn').hidden = cards.length < 2;
+        });
+      }
+
+      // ---------- Tabs ----------
+      function setTab(name) {
+        const isSolo = name === 'solo';
+        els.tabSolo.classList.toggle('active', isSolo);
+        els.tabStaff.classList.toggle('active', !isSolo);
+        els.tabSolo.setAttribute('aria-selected', String(isSolo));
+        els.tabStaff.setAttribute('aria-selected', String(!isSolo));
+        els.tabSolo.tabIndex = isSolo ? 0 : -1;
+        els.tabStaff.tabIndex = isSolo ? -1 : 0;
+        els.panelSolo.hidden = !isSolo;
+        els.panelStaff.hidden = isSolo;
+        updateUI();
+      }
+
+      function updateUI() {
+        renderSolo();
+        renderStaff();
+      }
+
+      // ---------- Events ----------
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!t || !t.classList) return;
+        if (t.classList.contains('money')) formatMoneyInput(t);
+        if (t.id === 'soloRevenue') {
+          els.staffRevenue.value = t.value;
+        } else if (t.id === 'staffRevenue') {
+          els.soloRevenue.value = t.value;
+        }
+        updateUI();
+      });
+
+      [els.toggleHoliday, els.toggleInsurance, els.toggleSeverance].forEach((toggle) => {
+        toggle.addEventListener('change', updateUI);
+      });
+
+      document.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const v = Number(chip.dataset.salary);
+          els.soloSalary.value = v.toLocaleString('ko-KR');
+          updateUI();
+        });
+      });
+
+      els.staffList.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target || !target.closest) return;
+
+        const seg = target.closest('.seg-btn');
+        if (seg) {
+          const card = seg.closest('.staff-card');
+          if (card) {
+            applyMode(card, seg.dataset.mode);
+            updateUI();
+          }
+          return;
+        }
+
+        const rem = target.closest('.remove-btn');
+        if (rem) {
+          const cards = els.staffList.querySelectorAll('.staff-card');
+          if (cards.length <= 1) return;
+          const card = rem.closest('.staff-card');
+          if (card) card.remove();
+          refreshRemoveButtons();
+          updateUI();
+        }
+      });
+
+      els.addStaffBtn.addEventListener('click', () => {
+        const count = els.staffList.querySelectorAll('.staff-card').length + 1;
+        els.staffList.appendChild(createStaffRow({ name: '직원 ' + count }));
+        refreshRemoveButtons();
+        updateUI();
+      });
+
+      els.tabSolo.addEventListener('click', () => setTab('solo'));
+      els.tabStaff.addEventListener('click', () => setTab('staff'));
+      [els.tabSolo, els.tabStaff].forEach((tab) => {
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const next = tab === els.tabSolo ? els.tabStaff : els.tabSolo;
+            setTab(next === els.tabSolo ? 'solo' : 'staff');
+            next.focus();
+          }
+        });
+      });
+
+      // ---------- Init ----------
+      els.staffList.appendChild(createStaffRow({ name: '평일 알바' }));
+      refreshRemoveButtons();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
