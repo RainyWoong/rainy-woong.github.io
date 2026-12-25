@@ -603,6 +603,128 @@
       color: #94a3b8;
     }
 
+    /* ---------- Apply (AOV) card ---------- */
+    .apply-card { display: flex; flex-direction: column; gap: 14px; }
+    .apply-head { min-width: 0; }
+    .apply-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: #0f172a;
+    }
+    .apply-desc {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #94a3b8;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .apply-chip-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .apply-chip {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 4px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .apply-chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .apply-chip:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+    .ratio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ratio-head .field-label { margin-bottom: 0; }
+    .manual-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .ratio-row { display: flex; align-items: stretch; gap: 8px; }
+    .ratio-row .input-wrap { flex: 1 1 auto; min-width: 0; }
+    .ratio-row .input-wrap .input { padding-right: 30px; }
+    .reset-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #0f172a;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .reset-btn:hover { background: #0f172a; color: #ffffff; }
+    .reset-btn:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+    .ratio-help {
+      margin: 6px 0 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #94a3b8;
+    }
+    .apply-result { border-top: 1px solid #f1f5f9; padding-top: 14px; }
+    .apply-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .apply-value {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .apply-pct {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 3px 10px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     /* ---------- Disclaimer / footer ---------- */
     .disclaimer {
       margin-top: 16px;
@@ -723,16 +845,16 @@
         </div>
 
         <div class="field divider-top">
-          <label for="soloRevenue" class="field-label">월 매출 (선택)</label>
-          <p class="field-help">매출 대비 비중 계산용, 0이면 숨김</p>
+          <label for="soloRevenue" class="field-label">월 매출</label>
+          <p class="field-help">매출 대비 비중·인건비율 계산용, 0이면 숨김</p>
           <div class="input-wrap">
-            <input id="soloRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" />
+            <input id="soloRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="30,000,000" />
             <span class="unit">원</span>
           </div>
         </div>
       </div>
 
-      <div class="card result-card" aria-live="polite">
+      <div id="soloResultCard" class="card result-card" aria-live="polite">
         <div class="result-top">
           <span class="result-label">내 실질 시급</span>
           <span id="soloBadge" class="badge green">목표 달성</span>
@@ -754,6 +876,54 @@
         </div>
       </div>
 
+      <!-- 객단가·메뉴 판매가 적용 카드 (두 탭 공용 · 활성 탭 결과 카드 바로 아래에 표시) -->
+      <section id="applyCard" class="card apply-card" aria-labelledby="applyTitle">
+        <div class="apply-head">
+          <h2 id="applyTitle" class="apply-title">객단가·메뉴 판매가에 적용해 보기</h2>
+          <p class="apply-desc">1건 팔 때 원가에 들어가는 인건비를 계산합니다.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="aovPrice" class="field-label">객단가 / 메뉴 판매가</label>
+          </div>
+          <div class="input-wrap">
+            <input id="aovPrice" class="input money" type="text" inputmode="numeric" autocomplete="off" value="20,000" />
+            <span class="unit">원</span>
+          </div>
+          <div class="apply-chip-row" role="group" aria-label="객단가 빠른 선택">
+            <button type="button" class="apply-chip" data-aov="10000">1만</button>
+            <button type="button" class="apply-chip" data-aov="15000">1.5만</button>
+            <button type="button" class="apply-chip active" data-aov="20000">2만</button>
+            <button type="button" class="apply-chip" data-aov="25000">2.5만</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="ratio-head">
+            <label for="aovRatio" class="field-label">적용 인건비율 (%)</label>
+            <span id="aovManualBadge" class="manual-badge" hidden>직접 입력</span>
+          </div>
+          <div class="ratio-row">
+            <div class="input-wrap">
+              <input id="aovRatio" class="input ratio-input" type="text" inputmode="decimal" autocomplete="off" value="10.0" aria-describedby="aovRatioHelp" />
+              <span class="unit">%</span>
+            </div>
+            <button id="aovReset" type="button" class="reset-btn" hidden>계산값 다시 적용</button>
+          </div>
+          <p id="aovRatioHelp" class="ratio-help">1인 사장: 희망 월급 ÷ 월 매출</p>
+        </div>
+
+        <div class="apply-result" aria-live="polite">
+          <p class="result-label">원가에 들어가는 인건비 (1건당)</p>
+          <div class="apply-value-row">
+            <p id="aovPerUnit" class="apply-value">2,000원</p>
+            <span id="aovPctChip" class="apply-pct">10.0%</span>
+          </div>
+          <p id="aovSub" class="hero-sub">판매가 20,000원의 10.0%</p>
+        </div>
+      </section>
+
       <div class="grid-2 result-mini-grid">
         <div class="card mini-card">
           <p class="mini-label">월 근무시간</p>
@@ -761,7 +931,7 @@
           <p id="soloMonthlyHoursSub" class="mini-sub">주 60시간 × 4.345주</p>
         </div>
         <div id="soloSalaryRatioCard" class="card mini-card">
-          <p class="mini-label">매출 대비 희망 월급</p>
+          <p class="mini-label">총 매출 대비 희망 월급</p>
           <p id="soloSalaryRatio" class="mini-value">30.0%</p>
           <p id="soloProfitRatioSub" class="mini-sub">남는 돈 비중 35.0%</p>
         </div>
@@ -800,16 +970,16 @@
 
       <div class="card">
         <div class="field">
-          <label for="staffRevenue" class="field-label">월 매출 (선택)</label>
-          <p class="field-help">매출 대비 인건비율 계산용, 0이면 숨김</p>
+          <label for="staffRevenue" class="field-label">월 매출</label>
+          <p class="field-help">총 매출 대비 인건비 비율 계산용, 0이면 숨김</p>
           <div class="input-wrap">
-            <input id="staffRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" />
+            <input id="staffRevenue" class="input money" type="text" inputmode="numeric" autocomplete="off" value="30,000,000" />
             <span class="unit">원</span>
           </div>
         </div>
       </div>
 
-      <div class="card result-card" aria-live="polite">
+      <div id="staffResultCard" class="card result-card" aria-live="polite">
         <div class="row-between align-start">
           <div style="min-width:0;">
             <p class="result-label">월 총 부담액</p>
@@ -817,7 +987,7 @@
             <p id="staffCountNote" class="hero-sub">직원·알바 총 0명 기준</p>
           </div>
           <div id="staffRatioWrap" class="ratio-box">
-            <p class="mini-label">매출 대비 인건비율</p>
+            <p class="mini-label">총 매출 대비 인건비 비율</p>
             <p id="staffRatio" class="ratio-value">0.0%</p>
           </div>
         </div>
@@ -903,6 +1073,17 @@
         soloProfit: $('soloProfit'),
         soloRevenue: $('soloRevenue'),
         staffRevenue: $('staffRevenue'),
+        soloResultCard: $('soloResultCard'),
+        staffResultCard: $('staffResultCard'),
+        applyCard: $('applyCard'),
+        aovPrice: $('aovPrice'),
+        aovRatio: $('aovRatio'),
+        aovRatioHelp: $('aovRatioHelp'),
+        aovManualBadge: $('aovManualBadge'),
+        aovReset: $('aovReset'),
+        aovPerUnit: $('aovPerUnit'),
+        aovPctChip: $('aovPctChip'),
+        aovSub: $('aovSub'),
         soloWorkSummary: $('soloWorkSummary'),
         soloBadge: $('soloBadge'),
         soloHourly: $('soloHourly'),
@@ -937,6 +1118,8 @@
 
       // ---------- helpers ----------
       const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
+      const applyState = { tab: 'solo', manual: false };
+      const aovChips = Array.prototype.slice.call(document.querySelectorAll('.apply-chip'));
       const formatWon = (n) => (isNum(n) ? Math.round(n).toLocaleString('ko-KR') + '원' : '0원');
       const formatSignedWon = (n) => {
         if (!isNum(n)) return '0원';
@@ -1064,6 +1247,8 @@
         document.querySelectorAll('.chip').forEach((chip) => {
           chip.classList.toggle('active', Number(chip.dataset.salary) === c.wage);
         });
+
+        return c;
       }
 
       // ---------- Tab 2: 직원·알바 ----------
@@ -1172,6 +1357,71 @@
         } else {
           els.staffRatioWrap.hidden = true;
         }
+
+        return { total: sums.total, revenue };
+      }
+
+      // ---------- Apply card: 객단가·메뉴 판매가에 인건비율 적용 ----------
+      function formatRatioPct(n) {
+        if (!isNum(n)) return '0.0';
+        const r = Math.round(n * 100) / 100;
+        return Number.isInteger(r * 10) ? r.toFixed(1) : String(r);
+      }
+
+      function getAutoRatio(solo, staff) {
+        let raw = 0;
+        if (applyState.tab === 'solo') {
+          raw = solo.revenue > 0 ? (solo.wage / solo.revenue) * 100 : 0;
+        } else {
+          raw = staff.revenue > 0 ? (staff.total / staff.revenue) * 100 : 0;
+        }
+        if (!isNum(raw) || raw < 0) raw = 0;
+        return Math.round(raw * 10) / 10;
+      }
+
+      function renderApply(solo, staff) {
+        if (!applyState.manual) {
+          els.aovRatio.value = getAutoRatio(solo, staff).toFixed(1);
+        }
+        els.aovManualBadge.hidden = !applyState.manual;
+        els.aovReset.hidden = !applyState.manual;
+        els.aovRatioHelp.textContent = applyState.tab === 'solo'
+          ? '1인 사장: 희망 월급 ÷ 월 매출'
+          : '직원·알바: 월 총 부담액 ÷ 월 매출';
+
+        const price = parseMoney(els.aovPrice.value);
+        let pct = parseFloat(String(els.aovRatio.value).replace(',', '.'));
+        if (!isNum(pct) || pct < 0) pct = 0;
+        pct = Math.round(pct * 100) / 100;
+        if (!isNum(pct)) pct = 0;
+
+        const perUnit = (price > 0 && pct > 0) ? Math.round((price * pct) / 100) : 0;
+        const pctText = formatRatioPct(pct) + '%';
+        els.aovPerUnit.textContent = formatWon(perUnit);
+        els.aovPctChip.textContent = pctText;
+        els.aovSub.textContent = '판매가 ' + Math.round(price).toLocaleString('ko-KR') + '원의 ' + pctText;
+
+        aovChips.forEach((chip) => {
+          chip.classList.toggle('active', Number(chip.dataset.aov) === price);
+        });
+      }
+
+      function sanitizeRatioInput(raw) {
+        let s = String(raw == null ? '' : raw).replace(/[^\d.\-]/g, '');
+        let neg = false;
+        if (s.charAt(0) === '-') { neg = true; s = s.slice(1); }
+        s = s.replace(/-/g, '');
+        const parts = s.split('.');
+        if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+        if (s.charAt(0) === '.') s = '0' + s;
+        const m = s.match(/^(\d*)(?:\.(\d*))?$/);
+        if (m) {
+          const intPart = m[1] || '';
+          s = (m[2] !== undefined) ? intPart + '.' + m[2].slice(0, 2) : intPart;
+          if (s.length > 7) s = s.slice(0, 7);
+          if (s.length > 1 && s.charAt(0) === '0' && s.charAt(1) !== '.') s = s.replace(/^0+(?=\d)/, '');
+        }
+        return (neg ? '-' : '') + s;
       }
 
       function applyMode(card, mode) {
@@ -1279,24 +1529,55 @@
         els.tabStaff.tabIndex = isSolo ? -1 : 0;
         els.panelSolo.hidden = !isSolo;
         els.panelStaff.hidden = isSolo;
+
+        applyState.tab = isSolo ? 'solo' : 'staff';
+        const anchor = isSolo ? els.soloResultCard : els.staffResultCard;
+        if (anchor && anchor.nextElementSibling !== els.applyCard) {
+          anchor.insertAdjacentElement('afterend', els.applyCard);
+        }
         updateUI();
       }
 
       function updateUI() {
-        renderSolo();
-        renderStaff();
+        const solo = renderSolo();
+        const staff = renderStaff();
+        renderApply(solo, staff);
       }
 
       // ---------- Events ----------
       document.addEventListener('input', (e) => {
         const t = e.target;
         if (!t || !t.classList) return;
-        if (t.classList.contains('money')) formatMoneyInput(t);
+        if (t.id === 'aovPrice') {
+          if (/^\s*-/.test(t.value)) {
+            t.value = '';
+          } else {
+            formatMoneyInput(t);
+          }
+        } else if (t.id === 'aovRatio') {
+          const clean = sanitizeRatioInput(t.value);
+          if (t.value !== clean) t.value = clean;
+          applyState.manual = true;
+        } else if (t.classList.contains('money')) {
+          formatMoneyInput(t);
+        }
         if (t.id === 'soloRevenue') {
           els.staffRevenue.value = t.value;
         } else if (t.id === 'staffRevenue') {
           els.soloRevenue.value = t.value;
         }
+        updateUI();
+      });
+
+      aovChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          els.aovPrice.value = Number(chip.dataset.aov).toLocaleString('ko-KR');
+          updateUI();
+        });
+      });
+
+      els.aovReset.addEventListener('click', () => {
+        applyState.manual = false;
         updateUI();
       });
 
